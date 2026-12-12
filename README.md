@@ -1,29 +1,33 @@
 # BMW FastAPI
 
-REST API completa para gestionar una colección de coches BMW.
-Construida con FastAPI y Python.
+API REST para gestionar una colección de coches: consultar, crear, modificar y eliminar. La hice para aprender FastAPI después de [BMW Garage](https://github.com/ZetaX6/bmw-garage).
 
-## Endpoints
+## Rutas
 
-- `GET /coches` — Listar todos los coches
-- `POST /coches` — Añadir un coche nuevo
-- `GET /coches/{id}` — Ver un coche específico
-- `PUT /coches/{id}` — Editar un coche
-- `DELETE /coches/{id}` — Eliminar un coche
-- `GET /stats` — Estadísticas del garage
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `GET` | `/coches` | Lista todos los coches |
+| `POST` | `/coches` | Añade un coche |
+| `GET` | `/coches/{id}` | Muestra un coche |
+| `PUT` | `/coches/{id}` | Modifica un coche |
+| `DELETE` | `/coches/{id}` | Elimina un coche |
+| `GET` | `/stats` | Potencia media, el más potente y el menos potente |
 
-## Cómo ejecutarlo
+Los datos se validan con Pydantic. Si un coche no existe, la API responde con un error 404.
+
+## Cómo probarlo
 
 ```bash
-pip install fastapi uvicorn
-python3 -m uvicorn main:app --reload
+git clone https://github.com/ZetaX6/bmw-fastapi.git
+cd bmw-fastapi
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
 
-Entra a http://127.0.0.1:8000/docs para ver la documentación automática.
+La documentación para probar cada ruta está en http://127.0.0.1:8000/docs.
 
-## Tecnologías
+## Límites
 
-- Python
-- FastAPI
-- Pydantic
-- Uvicorn
+Los datos se guardan en memoria y se pierden al cerrar el programa. El siguiente paso es conectarla a una base de datos.

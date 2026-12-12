@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="BMW API")
@@ -20,7 +20,7 @@ def get_coches():
     return coches
 
 # POST /coches - Añadir un coche nuevo
-@app.post("/coches")
+@app.post("/coches", status_code=201)
 def crear_coche(coche: Coche):
     global contador_id
     nuevo_coche = {
@@ -40,7 +40,7 @@ def get_coche(id: int):
     for coche in coches:
         if coche["id"] == id:
             return coche
-    return {"error": "Coche no encontrado"}
+    raise HTTPException(status_code=404, detail="Coche no encontrado")
 
 # PUT /coches/{id} - Editar un coche
 @app.put("/coches/{id}")
@@ -55,7 +55,7 @@ def editar_coche(id: int, coche_actualizado: Coche):
                 "potencia": coche_actualizado.potencia
             }
             return coches[i]
-    return {"error": "Coche no encontrado"}
+    raise HTTPException(status_code=404, detail="Coche no encontrado")
 
 # DELETE /coches/{id} - Eliminar un coche
 @app.delete("/coches/{id}")
@@ -64,18 +64,18 @@ def eliminar_coche(id: int):
         if coche["id"] == id:
             coches.pop(i)
             return {"mensaje": f"Coche {id} eliminado correctamente"}
-    return {"error": "Coche no encontrado"}
+    raise HTTPException(status_code=404, detail="Coche no encontrado")
 
-# GET /stats - Estadísticas del garage
+# GET /stats - Estadísticas del garaje
 @app.get("/stats")
 def get_stats():
     if not coches:
-        return {"error": "No hay coches en el garage"}
-    
+        raise HTTPException(status_code=404, detail="No hay coches en el garaje")
+
     mas_potente = max(coches, key=lambda x: x["potencia"])
     menos_potente = min(coches, key=lambda x: x["potencia"])
     media_potencia = sum(c["potencia"] for c in coches) / len(coches)
-    
+
     return {
         "total_coches": len(coches),
         "media_potencia": round(media_potencia),
